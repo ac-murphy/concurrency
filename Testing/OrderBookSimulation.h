@@ -13,7 +13,7 @@ class OrderBookSimulation : public ::testing::Test
 {
 protected:
     // Number of events in the simulation.
-    static constexpr int N_events = 10000000;
+    static constexpr int N_events = 10000;
 
 protected:
     template <typename int_type = int>
@@ -185,18 +185,18 @@ TEST_F(OrderBookSimulation, Basic)
     }
 
     // Visualise.
-    vis::visualise_plotting vis;
+    vis::plotting::visualise vis;
 
-    vis.begin_frame("market sim");
+    auto f0 = vis.new_frame("market sim");
     {
-        vis.set_axis_labels("time $t$ (ns)", "price $P$ (GBP)");
-        vis.set_legend_visible(true);
+        f0.set_axis_labels("time $t$ (ns)", "price $P$ (GBP)");
+        f0.set_legend_visible(true);
 
-        vis::plot_2D<time_type, price_type> plot__trade_price;
+        vis::plotting::plot_2D<time_type, price_type> plot__trade_price;
         plot__trade_price.label = "trade price";
         plot__trade_price.x_values = trade_timestamps;
         plot__trade_price.y_values = trade_prices;
-        vis.add(plot__trade_price);
+        f0.add(plot__trade_price);
 
         // vis::plot_2D<float> plot__option_price_0;
         // plot__option_price_0.label = "option price $(t = 0)$";
@@ -216,33 +216,33 @@ TEST_F(OrderBookSimulation, Basic)
         // plot__option_price_2.y_values = option_prices(10.0f);
         // vis.add(plot__option_price_2);
     }
-    vis.end_frame();
+    vis.add(f0);
 
-    vis.begin_frame("option surface (IS)");
+    auto f1 = vis.new_frame("option surface (IS)");
     {
-        vis.set_axis_labels("stock_price", "time", "option_price");
+        f1.set_axis_labels("stock_price", "time", "option_price");
 
-        vis::plot_3D<float> plot;
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = bs_solution_2.stock_price;
         plot.y_values = bs_solution_2.time;
         plot.z_values = bs_solution_2.option_price;
-        plot.data_storage_order = vis::storage_order::column_major;
-        vis.add(plot);
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
+        f1.add(plot);
     }
-    vis.end_frame();
+    vis.add(f1);
 
-    vis.begin_frame("option surface (ES)");
+    auto f2 = vis.new_frame("option surface (ES)");
     {
-        vis.set_axis_labels("stock_price", "time", "option_price");
+        f2.set_axis_labels("stock_price", "time", "option_price");
 
-        vis::plot_3D<float> plot;
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = bs_solution.stock_price;
         plot.y_values = bs_solution.time;
         plot.z_values = bs_solution.option_price;
-        plot.data_storage_order = vis::storage_order::column_major;
-        vis.add(plot);
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
+        f2.add(plot);
     }
-    vis.end_frame();
+    vis.add(f2);
 
     vis.run();
 

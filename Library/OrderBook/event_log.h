@@ -39,7 +39,7 @@ public:
         std::filesystem::create_directories(_output_path.parent_path());
         std::ofstream(_output_path, std::ios::binary | std::ios::trunc);
     }
-    void save(T& t)
+    void save(const T& t)
     {
     #if TRACY_ENABLE == 1
         ZoneScopedN("save");

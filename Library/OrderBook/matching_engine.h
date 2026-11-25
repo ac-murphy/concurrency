@@ -12,6 +12,12 @@
 class matching_engine
 {
 public:
+    struct state
+    {
+        price_type best_ask, best_bid;
+    };
+
+public:
     matching_engine() = delete;
     ~matching_engine()
     {
@@ -26,6 +32,8 @@ public:
 public:
     void match(incoming_order& order)
     {
+        _order_log.save(order);
+
 #if TRACY_ENABLE == 1
         ZoneScopedN("match");
 #endif
@@ -44,7 +52,6 @@ public:
                 matching_engine::_match_market_sell_order(order);
         }
 
-        _order_log.save(order);
         matching_engine::_clean_up();
     }
     bool cancel(const order_side& side, const id_type& order_id)
@@ -68,10 +75,13 @@ public:
     {
         _trade_log.set_output_path(path);
         _order_log.set_output_path(path);
+        // _state_log.set_output_path(path);
     }
     void start_log()
     {
         _trade_log.start();
+        _order_log.start();
+        // _state_log.start();
     }
     void flush_log(const bool& yield = false)
     {
@@ -238,8 +248,12 @@ private:
 #if TRACY_ENABLE == 1
         ZoneScopedN("_complete_trade");
 #endif
-        trade.timestamp = std::chrono::system_clock::now().time_since_epoch().count();
         _trade_log.save(trade);
+        // _state_log.save({
+        //     .best_ask = 0,
+        //     .best_bid = 0
+        // });
+
     }
     void _match_limit_buy_order(incoming_order& limit_buy_order)
     {
@@ -460,6 +474,7 @@ private:
     std::map<uint32_t, std::deque<resting_order>, std::less<>>  _sell_price_levels;
     event_log<trade, 1'000, 100> _trade_log;
     event_log<incoming_order, 1'000, 100> _order_log;
+    event_log<state, 1'000, 100> _state_log;
 
     matching_config _config;
 };

@@ -71,79 +71,79 @@ TEST_F(GreeksUnitTest, TMP2)
     const black_scholes::solution expected_solution = black_scholes::explicit_scheme_solver(input, config);
     const Eigen::MatrixXf difference = solution.option_price - expected_solution.option_price;
 
-    vis::visualise_plotting vis;
+    vis::plotting::visualise vis;
 
-    vis.begin_frame("option price (CF); $V(S, \\tau)$");
+    auto f0 = vis.new_frame("option price (CF); $V(S, \\tau)$");
     {
-        vis.set_axis_labels("stock_price", "time", "option_price");
-        vis::plot_3D<float> plot;
+        f0.set_axis_labels("stock_price", "time", "option_price");
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = expected_solution.stock_price;
         plot.y_values = expected_solution.time;
         plot.z_values = expected_solution.option_price;
-        plot.data_storage_order = vis::storage_order::column_major;
-        vis.add(plot);
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
+        f0.add(plot);
     }
-    vis.end_frame();
+    vis.add(f0);
 
-    vis.begin_frame("option price (IS); $V(S, \\tau)$");
+    auto f1 = vis.new_frame("option price (IS); $V(S, \\tau)$");
     {
-        vis.set_axis_labels("stock_price", "time", "option_price");
-        vis::plot_3D<float> plot;
+        f1.set_axis_labels("stock_price", "time", "option_price");
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = solution.stock_price;
         plot.y_values = solution.time;
         plot.z_values = solution.option_price;
-        plot.data_storage_order = vis::storage_order::column_major;
-        vis.add(plot);
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
+        f1.add(plot);
     }
-    vis.end_frame();
+    vis.add(f1);
 
-    vis.begin_frame("option price (diff); $V(S, \\tau)$");
+    auto f2 = vis.new_frame("option price (diff); $V(S, \\tau)$");
     {
-        vis.set_axis_labels("stock_price", "time", "option_price");
-        vis::plot_3D<float> plot;
+        f2.set_axis_labels("stock_price", "time", "option_price");
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = expected_solution.stock_price;
         plot.y_values = expected_solution.time;
         plot.z_values = difference;
-        plot.data_storage_order = vis::storage_order::column_major;
-        vis.add(plot);
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
+        f2.add(plot);
     }
-    vis.end_frame();
+    vis.add(f2);
 
-    vis.begin_frame("rate of change of option price ($V$) w.r.t stock price ($S$); $\\Delta(S, \\tau)$");
+    auto f3 = vis.new_frame("rate of change of option price ($V$) w.r.t stock price ($S$); $\\Delta(S, \\tau)$");
     {
-        vis.set_axis_labels("stock price (£)", "time to maturity ($\\tau$)", "rate of change in $V$ (dimensionless)");
-        vis::plot_3D<float> plot;
+        f3.set_axis_labels("stock price (£)", "time to maturity ($\\tau$)", "rate of change in $V$ (dimensionless)");
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = solution.stock_price;
         plot.y_values = solution.time;
         plot.z_values = greeks::delta(config, solution);
-        plot.data_storage_order = vis::storage_order::column_major;
-        vis.add(plot);
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
+        f3.add(plot);
     }
-    vis.end_frame();
+    vis.add(f3);
 
-    vis.begin_frame("rate of change of $\\Delta$ w.r.t. stock price ($S$); $\\Gamma(S, \\tau)$");
+    auto f4 = vis.new_frame("rate of change of $\\Delta$ w.r.t. stock price ($S$); $\\Gamma(S, \\tau)$");
     {
-        vis.set_axis_labels("stock price (£)", "time to maturity ($\\tau$)", "rate of change in $\\Delta$ (£$^{-1}$)");
-        vis::plot_3D<float> plot;
+        f4.set_axis_labels("stock price (£)", "time to maturity ($\\tau$)", "rate of change in $\\Delta$ (£$^{-1}$)");
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = solution.stock_price;
         plot.y_values = solution.time;
         plot.z_values = greeks::gamma(config, solution);
-        plot.data_storage_order = vis::storage_order::column_major;
-        vis.add(plot);
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
+        f4.add(plot);
     }
-    vis.end_frame();
+    vis.add(f4);
 
-    vis.begin_frame("rate of change of option price ($V$) w.r.t time ($\\tau$); $\\Theta(S, \\tau)$");
+    auto f5 = vis.new_frame("rate of change of option price ($V$) w.r.t time ($\\tau$); $\\Theta(S, \\tau)$");
     {
-        vis.set_axis_labels("stock price (£)", "time to maturity ($\\tau$)", "rate of change in $V$ ($£/t$)");
-        vis::plot_3D<float> plot;
+        f5.set_axis_labels("stock price (£)", "time to maturity ($\\tau$)", "rate of change in $V$ ($£/t$)");
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = solution.stock_price;
         plot.y_values = solution.time;
         plot.z_values = greeks::theta(config, solution);
-        plot.data_storage_order = vis::storage_order::column_major;
-        vis.add(plot);
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
+        f5.add(plot);
     }
-    vis.end_frame();
+    vis.add(f5);
 
     // vis.run();
 }
@@ -152,46 +152,46 @@ TEST_F(GreeksUnitTest, ExplicitScheme_Correctness)
 {
     Eigen::MatrixXf option_price_difference = CF_solution.option_price - ES_solution.option_price;
 
-    vis::visualise_plotting vis;
+    vis::plotting::visualise vis;
 
-    vis.begin_frame("CF solution");
+    auto f0 = vis.new_frame("CF solution");
     {
-        vis::plot_3D<float> plot;
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = CF_solution.stock_price;
         plot.y_values = CF_solution.time;
         plot.z_values = CF_solution.option_price;
-        plot.data_storage_order = vis::column_major;
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
 
-        vis.set_axis_labels("stock_price", "time_to_maturity", "option_price");
-        vis.add(plot);
+        f0.set_axis_labels("stock_price", "time_to_maturity", "option_price");
+        f0.add(plot);
     }
-    vis.end_frame();
+    vis.add(f0);
 
-    vis.begin_frame("ES solution");
+    auto f1 = vis.new_frame("ES solution");
     {
-        vis::plot_3D<float> plot;
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = ES_solution.stock_price;
         plot.y_values = ES_solution.time;
         plot.z_values = ES_solution.option_price;
-        plot.data_storage_order = vis::column_major;
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
 
-        vis.set_axis_labels("stock_price", "time_to_maturity", "option_price");
-        vis.add(plot);
+        f1.set_axis_labels("stock_price", "time_to_maturity", "option_price");
+        f1.add(plot);
     }
-    vis.end_frame();
+    vis.add(f1);
 
-    vis.begin_frame("solution diff.");
+    auto f2 = vis.new_frame("solution diff.");
     {
-        vis::plot_3D<float> plot;
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = CF_solution.stock_price;
         plot.y_values = CF_solution.time;
         plot.z_values = option_price_difference;
-        plot.data_storage_order = vis::column_major;
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
 
-        vis.set_axis_labels("stock_price", "time_to_maturity", "option_price");
-        vis.add(plot);
+        f2.set_axis_labels("stock_price", "time_to_maturity", "option_price");
+        f2.add(plot);
     }
-    vis.end_frame();
+    vis.add(f2);
 
     vis.run();
 }
@@ -199,46 +199,46 @@ TEST_F(GreeksUnitTest, ImplicitScheme_Correctness)
 {
     Eigen::MatrixXf option_price_difference = CF_solution.option_price - IS_solution.option_price;
 
-    vis::visualise_plotting vis;
+    vis::plotting::visualise vis;
 
-    vis.begin_frame("CF solution");
+    auto f0 = vis.new_frame("CF solution");
     {
-        vis::plot_3D<float> plot;
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = CF_solution.stock_price;
         plot.y_values = CF_solution.time;
         plot.z_values = CF_solution.option_price;
-        plot.data_storage_order = vis::column_major;
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
 
-        vis.set_axis_labels("stock_price", "time_to_maturity", "option_price");
-        vis.add(plot);
+        f0.set_axis_labels("stock_price", "time_to_maturity", "option_price");
+        f0.add(plot);
     }
-    vis.end_frame();
+    vis.add(f0);
 
-    vis.begin_frame("IS solution");
+    auto f1 = vis.new_frame("IS solution");
     {
-        vis::plot_3D<float> plot;
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = IS_solution.stock_price;
         plot.y_values = IS_solution.time;
         plot.z_values = IS_solution.option_price;
-        plot.data_storage_order = vis::column_major;
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
 
-        vis.set_axis_labels("stock_price", "time_to_maturity", "option_price");
-        vis.add(plot);
+        f1.set_axis_labels("stock_price", "time_to_maturity", "option_price");
+        f1.add(plot);
     }
-    vis.end_frame();
+    vis.add(f1);
 
-    vis.begin_frame("solution diff.");
+    auto f2 = vis.new_frame("solution diff.");
     {
-        vis::plot_3D<float> plot;
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = CF_solution.stock_price;
         plot.y_values = CF_solution.time;
         plot.z_values = option_price_difference;
-        plot.data_storage_order = vis::column_major;
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
 
-        vis.set_axis_labels("stock_price", "time_to_maturity", "option_price");
-        vis.add(plot);
+        f2.set_axis_labels("stock_price", "time_to_maturity", "option_price");
+        f2.add(plot);
     }
-    vis.end_frame();
+    vis.add(f2);
 
     vis.run();
 }
@@ -246,46 +246,46 @@ TEST_F(GreeksUnitTest, CrankNicholson_Correctness)
 {
     Eigen::MatrixXf option_price_difference = CF_solution.option_price - CN_solution.option_price;
 
-    vis::visualise_plotting vis;
+    vis::plotting::visualise vis;
 
-    vis.begin_frame("CF solution");
+    auto f0 = vis.new_frame("CF solution");
     {
-        vis::plot_3D<float> plot;
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = CF_solution.stock_price;
         plot.y_values = CF_solution.time;
         plot.z_values = CF_solution.option_price;
-        plot.data_storage_order = vis::column_major;
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
 
-        vis.set_axis_labels("stock_price", "time_to_maturity", "option_price");
-        vis.add(plot);
+        f0.set_axis_labels("stock_price", "time_to_maturity", "option_price");
+        f0.add(plot);
     }
-    vis.end_frame();
+    vis.add(f0);
 
-    vis.begin_frame("CN solution");
+    auto f1 = vis.new_frame("CN solution");
     {
-        vis::plot_3D<float> plot;
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = CN_solution.stock_price;
         plot.y_values = CN_solution.time;
         plot.z_values = CN_solution.option_price;
-        plot.data_storage_order = vis::column_major;
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
 
-        vis.set_axis_labels("stock_price", "time_to_maturity", "option_price");
-        vis.add(plot);
+        f1.set_axis_labels("stock_price", "time_to_maturity", "option_price");
+        f1.add(plot);
     }
-    vis.end_frame();
+    vis.add(f1);
 
-    vis.begin_frame("solution diff.");
+    auto f2 = vis.new_frame("solution diff.");
     {
-        vis::plot_3D<float> plot;
+        vis::plotting::plot_3D<float> plot;
         plot.x_values = CF_solution.stock_price;
         plot.y_values = CF_solution.time;
         plot.z_values = option_price_difference;
-        plot.data_storage_order = vis::column_major;
+        plot.data_storage_order = vis::plotting::storage_order::column_major;
 
-        vis.set_axis_labels("stock_price", "time_to_maturity", "option_price");
-        vis.add(plot);
+        f2.set_axis_labels("stock_price", "time_to_maturity", "option_price");
+        f2.add(plot);
     }
-    vis.end_frame();
+    vis.add(f2);
 
     vis.run();
 }

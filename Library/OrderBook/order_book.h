@@ -7,6 +7,13 @@
 
 class order_book
 {
+private:
+    struct state
+    {
+        price_type best_ask;
+        price_type best_bid;
+    };
+
 public:
     order_book() = delete;
     ~order_book() = default;
@@ -27,9 +34,6 @@ public:
         if (order_book::_order_valid(ask))
             _matching_engine.match(ask);
 
-        // // Save regardless of validity.
-        // _log.save(ask);
-
         return ask.id;
     }
     id_type bid(const id_type& user_id, const quantity_type& quantity, const price_type& price = 0, const order_policy& policy = GTC)
@@ -39,9 +43,6 @@ public:
         // Only pass order to matching engine if valid.
         if (order_book::_order_valid(bid))
             _matching_engine.match(bid);
-
-        // // Save regardless of validity.
-        // _log.save(bid);
 
         return bid.id;
     }

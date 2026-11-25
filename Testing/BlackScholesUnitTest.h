@@ -53,35 +53,35 @@ public:
             indices.push_back(idx);
         }
 
-        vis::visualise_plotting vis;
+        vis::plotting::visualise vis;
 
-        vis.begin_frame(std::format("convergence of \"{}\" (in time)", solver_name));
+        auto f0 = vis.new_frame(std::format("convergence of \"{}\" (in time)", solver_name));
         {
-            vis::plot_2D<size_t, float> plot;
+            vis::plotting::plot_2D<size_t, float> plot;
             plot.x_values = indices;
             plot.y_values = mean_diff_time;
             plot.label = "abs. mean difference (time $t$)";
 
-            vis.set_legend_visible(true);
-            vis.set_axis_scale_types(vis::linear, vis::logarithmic);
-            vis.set_axis_labels("iteration", "difference");
-            vis.add(plot);
+            f0.set_legend_visible(true);
+            f0.set_axis_scale_types(vis::plotting::linear, vis::plotting::logarithmic);
+            f0.set_axis_labels("iteration", "difference");
+            f0.add(plot);
         }
-        vis.end_frame();
+        vis.add(f0);
 
-        vis.begin_frame(std::format("convergence of \"{}\" (in space)", solver_name));
+        auto f1 = vis.new_frame(std::format("convergence of \"{}\" (in space)", solver_name));
         {
-            vis::plot_2D<size_t, float> plot;
+            vis::plotting::plot_2D<size_t, float> plot;
             plot.x_values = indices;
             plot.y_values = mean_diff_stock_price;
             plot.label = "abs. mean difference (price £)";
 
-            vis.set_legend_visible(true);
-            vis.set_axis_scale_types(vis::linear, vis::logarithmic);
-            vis.set_axis_labels("iteration", "difference");
-            vis.add(plot);
+            f1.set_legend_visible(true);
+            f1.set_axis_scale_types(vis::plotting::linear, vis::plotting::logarithmic);
+            f1.set_axis_labels("iteration", "difference");
+            f1.add(plot);
         }
-        vis.end_frame();
+        vis.add(f1);
 
         vis.run();
     }
