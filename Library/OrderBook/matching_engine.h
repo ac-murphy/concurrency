@@ -15,6 +15,7 @@ public:
     struct state
     {
         price_type best_ask, best_bid;
+        time_type timestamp;
     };
 
 public:
@@ -73,15 +74,15 @@ public:
     }
     void set_log_output_path(const std::filesystem::path& path)
     {
-        _trade_log.set_output_path(path);
-        _order_log.set_output_path(path);
-        // _state_log.set_output_path(path);
+        _trade_log.set_output_path(path/"trades.bin");
+        _order_log.set_output_path(path/"orders.bin");
+        _state_log.set_output_path(path/"states.bin");
     }
     void start_log()
     {
         _trade_log.start();
         _order_log.start();
-        // _state_log.start();
+        _state_log.start();
     }
     void flush_log(const bool& yield = false)
     {
@@ -93,6 +94,8 @@ public:
     const auto& buy_orders() const { return _buy_price_levels; }
     const auto& trades() const { return _trades; }
 
+    price_type best_bid() const { return _buy_price_levels.empty()  ? invalid_price : _buy_price_levels.begin()->first;  }
+    price_type best_ask() const { return _sell_price_levels.empty() ? invalid_price : _sell_price_levels.begin()->first; }
     std::string state_string() const
     {
         nlohmann::json x;
@@ -249,10 +252,11 @@ private:
         ZoneScopedN("_complete_trade");
 #endif
         _trade_log.save(trade);
-        // _state_log.save({
-        //     .best_ask = 0,
-        //     .best_bid = 0
-        // });
+        _state_log.save({
+            .best_ask = matching_engine::best_ask(),
+            .best_bid = matching_engine::best_bid(),
+            .timestamp = trade.timestamp
+        });
 
     }
     void _match_limit_buy_order(incoming_order& limit_buy_order)

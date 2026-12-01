@@ -21,7 +21,7 @@ public:
     order_book(const std::string& name)
     : _stock_name(name), _matching_engine(name), _output_dir(std::filesystem::path(OUTPUT_DIR)/"books"/name)
     {
-        _matching_engine.set_log_output_path(_output_dir/"trades.bin");
+        _matching_engine.set_log_output_path(_output_dir);
         order_book::start_log();
     }
 
@@ -157,6 +157,10 @@ public:
     std::vector<trade> load_trades() const
     {
         return order_book::_load_impl<trade>("trades.bin");
+    }
+    std::vector<matching_engine::state> load_states() const
+    {
+        return order_book::_load_impl<matching_engine::state>("states.bin");
     }
     std::vector<incoming_order> load_buy_orders() const
     {

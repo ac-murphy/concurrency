@@ -13,7 +13,7 @@ class OrderBookSimulation : public ::testing::Test
 {
 protected:
     // Number of events in the simulation.
-    static constexpr int N_events = 10000;
+    static constexpr int N_events = 10000000;
 
 protected:
     template <typename int_type = int>
@@ -123,12 +123,27 @@ TEST_F(OrderBookSimulation, Basic)
     // Post-simulation capture.
     std::vector<price_type> trade_prices;
     std::vector<time_type> trade_timestamps;
+    price_type min_trade_price = std::numeric_limits<price_type>::max() - 1;
+    price_type max_trade_price = 0;
     auto trades = AAPL.load_trades();
     for (const trade& trade : trades)
     {
         trade_prices.push_back(trade.price);
-        trade_timestamps.push_back(trade.timestamp - trades.front().timestamp);
+        trade_timestamps.push_back(trade.timestamp);
+        min_trade_price = std::min(min_trade_price, trade.price);
+        max_trade_price = std::max(max_trade_price, trade.price);
     }
+    std::vector<price_type> best_asks, best_bids;
+    std::vector<time_type> state_timestamps;
+    auto states = AAPL.load_states();
+    for (const auto& state : states)
+    {
+        best_asks.push_back(state.best_ask);
+        best_bids.push_back(state.best_bid);
+        state_timestamps.push_back(state.timestamp);
+    }
+
+    std::cout << "max: " << max_trade_price << ", min: " <<  min_trade_price << std::endl;
 
     black_scholes::config bs_config = {
         .stock_price_minimum = static_cast<float>(*std::ranges::min_element(trade_prices)),
@@ -143,11 +158,6 @@ TEST_F(OrderBookSimulation, Basic)
         .volatility = 0.02f,
         .interest_rate = 0.01f
     };
-    // black_scholes::variable_input bs_input = {
-    //     .strike_price  = 80'00.0f,
-    //     .volatility    = Eigen::VectorXf::Constant(trade_prices.size(), 0.02f), // stats::volatility(trade_prices),
-    //     .interest_rate = Eigen::VectorXf::Constant(trade_prices.size(), 0.01f)
-    // };
     black_scholes::solution bs_solution = black_scholes::explicit_scheme_solver(bs_input, bs_config);
     black_scholes::solution bs_solution_2 = black_scholes::crank_nicholson_solver(bs_input, bs_config);
 
@@ -197,6 +207,18 @@ TEST_F(OrderBookSimulation, Basic)
         plot__trade_price.x_values = trade_timestamps;
         plot__trade_price.y_values = trade_prices;
         f0.add(plot__trade_price);
+
+        // vis::plotting::plot_2D<time_type, price_type> plot__best_asks;
+        // plot__best_asks.label = "best ask";
+        // plot__best_asks.x_values = state_timestamps;
+        // plot__best_asks.y_values = best_asks;
+        // f0.add(plot__best_asks);
+        //
+        // vis::plotting::plot_2D<time_type, price_type> plot__best_bids;
+        // plot__best_bids.label = "best bid";
+        // plot__best_bids.x_values = state_timestamps;
+        // plot__best_bids.y_values = best_bids;
+        // f0.add(plot__best_bids);
 
         // vis::plot_2D<float> plot__option_price_0;
         // plot__option_price_0.label = "option price $(t = 0)$";
